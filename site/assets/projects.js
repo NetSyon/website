@@ -9,7 +9,7 @@
   function card(r) {
     const c = el('canvas', [], { 'data-art': r.name, width: 720, height: 360, 'aria-hidden': 'true' }); art(c);
     const page = r.page ? 'projects/' + encodeURIComponent(r.name) + '.html' : '';
-    const facts = [r.language && el('span', [el('i'), r.language]), el('span', L('Updated ', 'Mis à jour le ') + day(r.pushed)), r.stars ? el('span', r.stars + L(r.stars > 1 ? ' stars' : ' star', r.stars > 1 ? ' étoiles' : ' étoile')) : null, r.license ? el('span', L('Licence: ', 'Licence : ') + r.license) : null].filter(Boolean);
+    const facts = [r.language && el('span', [el('i'), r.language]), el('span', L('Updated ', 'Mis à jour le ') + day(r.pushed)), r.stars ? el('span', r.stars + L(r.stars > 1 ? ' stars' : ' star', r.stars > 1 ? ' étoiles' : ' étoile')) : null, r.license ? el('span', L('Licence: ' + r.license, 'Licence : ' + (r.license_fr || r.license))) : null].filter(Boolean);
     const k = el('div', facts, { class: 'k' }); k.style.setProperty('--dot', DOT[r.language] || '#8aa0c0');
     return el('article', [c, el('div', [
       el('h2', el('a', L(r.title, r.title_fr), page ? { href: page } : { href: r.url, target: '_blank', rel: 'noopener' })),
@@ -32,10 +32,11 @@
     try {
       const res = await fetch('https://api.github.com/orgs/' + data.org + '/repos?type=public&sort=pushed&per_page=100'); if (!res.ok) return;
       const known = Object.fromEntries(data.repos.map(r => [r.name, r]));
-      repos = (await res.json()).filter(r => !r.private && !r.archived && !r.fork && !data.hide.includes(r.name)).map(r => {
+      const found = await res.json(), have = new Set(found.map(r => r.name.toLowerCase()));
+      repos = [...data.repos.filter(r => r.extra && !have.has(r.name.toLowerCase())), ...found.filter(r => !r.private && !r.archived && !r.fork && !data.hide.includes(r.name)).map(r => {
         const k = known[r.name] || {}, about = (r.description || '').trim();
-        return { title: tidy(r.name), title_fr: tidy(r.name), about, about_fr: about, ...k, name: r.name, url: r.html_url, site: r.homepage, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at, branch: r.default_branch, license: r.license && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : '' };
-      }).sort((a, b) => b.pushed.localeCompare(a.pushed));
+        return { title: tidy(r.name), title_fr: tidy(r.name), about, about_fr: about, ...k, name: r.name, url: r.html_url, site: r.homepage, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at, branch: r.default_branch, license: k.license || (r.license && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : '') };
+      })].sort((a, b) => b.pushed.localeCompare(a.pushed));
       show();
     } catch { /* offline or limited by GitHub: the built-in list stays */ }
   }

@@ -1,6 +1,10 @@
 {
   "org": "NetSyon",
+  "extra": [
+    "SAYANKO/trinity"
+  ],
   "hide": [
+    "storm",
     "site",
     "web",
     "ca",
@@ -8,11 +12,13 @@
     "website"
   ],
   "details": {
-    "storm": {
-      "title": "M365 Security Portal",
-      "title_fr": "Portail de sécurité M365",
-      "about": "One dashboard for Microsoft 365 security teams: quick links to the admin portals, Microsoft documentation and team contacts.",
-      "about_fr": "Un tableau de bord pour les équipes de sécurité Microsoft 365 : accès rapide aux portails d’administration, à la documentation Microsoft et aux contacts de l’équipe."
+    "trinity": {
+      "title": "Trinity MCP Servers",
+      "title_fr": "Serveurs MCP Trinity",
+      "about": "Manage Microsoft 365 and Azure in plain language from VS Code or Claude. Separate servers cover Microsoft Graph, Defender and Exchange Online, with SharePoint Online coming soon.",
+      "about_fr": "Gérez Microsoft 365 et Azure en langage courant depuis VS Code ou Claude. Des serveurs distincts couvrent Microsoft Graph, Defender et Exchange Online; SharePoint Online arrive bientôt.",
+      "license": "proprietary, free for personal use",
+      "license_fr": "propriétaire, gratuite pour un usage personnel"
     }
   }
 }

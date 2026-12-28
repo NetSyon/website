@@ -243,8 +243,17 @@ def projects():
             found, n = found + batch, n + 1
             if len(batch) < 100:
                 break
+        extra = []  # projects kept outside the organization, until the organization has one with the same name
+        for name in settings.get("extra", []):
+            if name.split("/")[-1].lower() in {r["name"].lower() for r in found}:
+                continue
+            try:
+                extra.append(json.loads(github("/repos/" + name)))
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
         repos = []
-        for r in found:
+        for r in found + extra:
             if r["private"] or r["archived"] or r["fork"] or r["name"] in settings["hide"]:
                 continue
             try:
@@ -254,7 +263,7 @@ def projects():
                     raise
                 readme = ""
             licence = (r["license"] or {}).get("spdx_id") or ""
-            repos.append({"name": r["name"], "url": r["html_url"], "site": r["homepage"] or "", "about": (r["description"] or "").strip(), "language": r["language"] or "",
+            repos.append({"name": r["name"], "extra": r in extra, "url": r["html_url"], "site": r["homepage"] or "", "about": (r["description"] or "").strip(), "language": r["language"] or "",
                           "stars": r["stargazers_count"], "pushed": r["pushed_at"], "branch": r["default_branch"], "license": "" if licence == "NOASSERTION" else licence, "readme": readme})
         saved.write_text(json.dumps(repos, indent=1, ensure_ascii=False), encoding="utf-8")
     except (urllib.error.URLError, TimeoutError) as error:
@@ -269,12 +278,35 @@ def projects():
         r["title_fr"] = own.get("title_fr") or r["title"]
         r["about_fr"] = own.get("about_fr") or own.get("about") or r["about"]
         r["about"] = own.get("about") or r["about"]
+        r["license"] = own.get("license") or r["license"]
+        r["license_fr"] = own.get("license_fr") or r["license"]
         readme = r.pop("readme")
         r["page"] = bool(readme.strip())
         if r["page"]:
             project_page(r, readme)
     data = json.dumps({"org": settings["org"], "hide": settings["hide"], "repos": repos}, ensure_ascii=False).replace("<", "\\u003c")
     return f'<script type="application/json" id="repos">{data}</script>', len(repos)
+
+
+def own_picture(r, tag):
+    """Copy a picture from the project's repository into the site. Badges and pictures from elsewhere become text."""
+    src, alt = (html.unescape((re.search(rf'\b{a}="([^"]*)"', tag) or ["", ""])[1]) for a in ("src", "alt"))
+    path = src.split("?")[0].removeprefix("./").lstrip("/")
+    if re.match(r"(?i)[a-z][a-z0-9+.-]*:|//", src) or ".." in path or not re.search(r"(?i)\.(svg|png|jpe?g|webp|gif)$", path):
+        return esc(alt)
+    name = r["name"] + "-" + re.sub(r"[^A-Za-z0-9._-]", "-", path)
+    file = OUT / "assets" / "projects" / name
+    if not file.exists():
+        address = r["url"].replace("https://github.com/", "https://raw.githubusercontent.com/") + "/" + urllib.parse.quote(r["branch"] + "/" + path)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": "netsyon-site"}), timeout=30) as reply:
+                picture_bytes = reply.read()
+        except (urllib.error.URLError, TimeoutError) as error:
+            print(f"Picture left out: {address} ({error})")
+            return esc(alt)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(picture_bytes)
+    return f'<img src="%%ROOT%%assets/projects/{name}" alt="{esc(alt)}" loading="lazy">'
 
 
 def project_page(r, readme):
@@ -284,20 +316,24 @@ def project_page(r, readme):
     body = re.sub(r"(?i)\s(on\w+|style)\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", body)
     body = re.sub(r"(?i)(href|src)\s*=\s*([\"'])\s*(javascript|vbscript|data):[^\"']*\2", r'\1="#"', body)
 
+    body = re.sub(r"<img\b[^>]*>", lambda m: own_picture(r, m[0]), body)
+    body = re.sub(r"<p[^>]*>\s*(<a [^>]*>\s*(GitHub stars|license)?\s*</a>\s*)+</p>", "", body)  # a row of badges
+
     def link(m):
         kind, target = m[1], html.unescape(m[2])
-        if re.match(r"(?i)[a-z][a-z0-9+.-]*:|#|//", target):
+        if re.match(r"(?i)[a-z][a-z0-9+.-]*:|#|//|%%ROOT%%", target):
             return m[0]
         return f'{kind}="{esc(r["url"])}/{"raw" if kind == "src" else "blob"}/{urllib.parse.quote(r["branch"])}/{esc(target.lstrip("./"))}"'
     body = re.sub(r'(href|src)="([^"]*)"', link, body)
-    body = body.replace("{{", "&#123;&#123;").replace("[[", "&#91;&#91;")
+    body = body.replace("{{", "&#123;&#123;").replace("[[", "&#91;&#91;").replace("%%ROOT%%", "{{root}}")
     url = esc(r["url"])
     live = f'<a class="btn alt" href="{esc(r["site"])}" target="_blank" rel="noopener">[[Open the project||Ouvrir le projet]]</a>' if r["site"].startswith("https://") else ""
+    terms = f'<p class="m">[[Licence: {esc(r["license"])}||Licence : {esc(r["license_fr"])}]]</p>' if r["license"] else ""
     for lang in ("en", "fr"):
         page(f"projects/{r['name']}.html", lang,
              f'<article class="art"><p class="crumb"><a href="{{{{home}}}}projects.html">[[All projects||Tous les projets]]</a></p><h1>[[{esc(r["title"])}||{esc(r["title_fr"])}]]</h1>'
              f'<p class="m">[[{esc(r["about"])}||{esc(r["about_fr"])}]]</p><div class="cta"><a class="btn" href="{url}" target="_blank" rel="noopener">[[View the code||Voir le code]]</a>{live}'
-             f'<a class="btn alt" href="{url}/archive/refs/heads/{urllib.parse.quote(r["branch"])}.zip">[[Download ZIP||Télécharger en ZIP]]</a></div>\n{body}\n</article>',
+             f'<a class="btn alt" href="{url}/archive/refs/heads/{urllib.parse.quote(r["branch"])}.zip">[[Download ZIP||Télécharger en ZIP]]</a></div>{terms}\n{body}\n</article>',
              f'[[{esc(r["title"])}||{esc(r["title_fr"])}]]', f'[[{r["about"] or r["title"]}||{r["about_fr"] or r["title_fr"]}]]', "resources projects", kind="[[Project||Projet]]")
 
 
