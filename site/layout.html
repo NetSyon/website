@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" data-home="{{home}}" data-search="{{search_path}}" data-analytics="{{analytics}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+{{head}}
+{{meta}}
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{csp}}
+<script src="{{root}}assets/first.js"></script>
+<link rel="icon" type="image/png" href="{{root}}assets/icon.png">
+<link rel="preload" href="{{root}}assets/dm-sans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"NetSyon","telephone":"{{phone}}","email":"{{email}}","sameAs":["{{linkedin}}","{{github}}"]}</script>
+</head>
+<body>
+<a class="skip" href="#main">[[Skip to content||Aller au contenu]]</a>
+<div class="util"><div class="wrap">
+  <span class="gap"></span>
+  <button id="find" type="button">{{icon:search}}<span>[[Search||Rechercher]]</span></button>
+  <button id="theme" type="button">{{icon:moon}}{{icon:sun}}</button>
+  <a class="lang" id="lang" href="{{alt}}" hreflang="{{alt_lang}}" lang="{{alt_lang}}">[[Français||English]]</a>
+</div></div>
+<header id="top"><div class="wrap">
+  <a class="logo" href="{{home}}index.html" aria-label="NetSyon"><img src="{{root}}assets/logo.webp" width="620" height="150" alt=""><img class="d" src="{{root}}assets/logo-dark.webp" width="620" height="150" alt=""></a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><span>Menu</span></button>
+  <nav id="nav" aria-label="[[Main||Principale]]">
+    <div class="mi"><button type="button" data-p="services" aria-expanded="false">Services</button><div class="mega"><div class="wrap">
+      <div class="mt"><b>Services</b><p>[[Advice, setup and support, from one household to a large organization.||Conseils, mise en place et soutien, du foyer à la grande organisation.]]</p><a href="{{home}}services.html">[[All services||Tous les services]]</a></div><ul>{{menu_services}}</ul></div></div></div>
+    <a data-p="expertise" href="{{home}}microsoft.html">[[Microsoft expertise||Expertise Microsoft]]</a>
+    <div class="mi"><button type="button" data-p="resources" aria-expanded="false">[[Resources||Ressources]]</button><div class="mega"><div class="wrap">
+      <div class="mt"><b>[[Resources||Ressources]]</b><p>[[Free help from our consultants, whether or not you’re a client.||L’aide gratuite de nos conseillers, que vous soyez client ou non.]]</p></div>
+      <ul><li><a href="{{home}}guides.html"><span><b>Guides</b>[[Practical advice you can use today||Des conseils utilisables dès aujourd’hui]]</span></a></li><li><a href="{{home}}tools.html"><span><b>[[Free security tools||Outils de sécurité gratuits]]</b>[[Check a domain, a link or a password||Vérifiez un domaine, un lien ou un mot de passe]]</span></a></li><li><a href="{{home}}projects.html"><span><b>[[Projects||Projets]]</b>[[Code we share on GitHub||Le code que nous partageons sur GitHub]]</span></a></li></ul></div></div></div>
+    <div class="mi"><button type="button" data-p="company" aria-expanded="false">[[Company||Entreprise]]</button><div class="mega"><div class="wrap">
+      <div class="mt"><b>[[Company||Entreprise]]</b><p>[[Who we are, how we work and how we protect what you trust us with.||Qui nous sommes, comment nous travaillons et comment nous protégeons ce que vous nous confiez.]]</p></div>
+      <ul><li><a href="{{home}}about.html"><span><b>[[About NetSyon||À propos de NetSyon]]</b>[[Our mission and approach||Notre mission et notre approche]]</span></a></li><li><a href="{{home}}careers.html"><span><b>[[Careers||Carrières]]</b>[[Openings and applications||Postes et candidatures]]</span></a></li><li><a href="{{home}}trust.html"><span><b>[[Trust and security||Confiance et sécurité]]</b>[[How we handle your access and data||Comment nous traitons vos accès et vos données]]</span></a></li></ul></div></div></div>
+    <a class="btn" href="{{home}}contact.html">[[Contact us||Nous joindre]]</a>
+  </nav>
+</div></header>
+<main id="main">
+{{content}}
+</main>
+<footer><div class="wrap">
+  <div class="fc"><div class="fb"><img src="{{root}}assets/logo-dark.webp" width="620" height="150" alt="NetSyon"><p>[[Because we care, we are security aware.||Votre sécurité nous tient à cœur.]]</p>{{partner}}</div>
+    <div><h2>Services</h2><ul>{{foot_services}}</ul></div>
+    <div><h2>[[Company||Entreprise]]</h2><ul><li><a href="{{home}}about.html">[[About||À propos]]</a></li><li><a href="{{home}}microsoft.html">[[Microsoft expertise||Expertise Microsoft]]</a></li><li><a href="{{home}}careers.html">[[Careers||Carrières]]</a></li><li><a href="{{home}}trust.html">[[Trust and security||Confiance et sécurité]]</a></li><li><a href="{{home}}contact.html">Contact</a></li></ul></div>
+    <div><h2>[[Resources||Ressources]]</h2><ul><li><a href="{{home}}guides.html">Guides</a></li><li><a href="{{home}}tools.html">[[Free tools||Outils gratuits]]</a></li><li><a href="{{home}}projects.html">[[Projects||Projets]]</a></li><li><a href="{{linkedin}}" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="{{github}}" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+    <div><h2>Contact</h2><ul><li><a href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">{{phone}}</a></li><li><a href="mailto:{{email}}">{{email}}</a></li>{{address}}</ul></div></div>
+  <div class="fl"><span>© {{year}} {{legal_name}}</span><a href="{{home}}privacy.html">[[Privacy||Confidentialité]]</a><a href="{{home}}cookies.html">[[Cookies||Témoins]]</a><button type="button" data-consent>[[Privacy settings||Paramètres de confidentialité]]</button><a href="{{home}}terms.html">[[Terms of use||Conditions d’utilisation]]</a><a href="{{home}}accessibility.html">[[Accessibility||Accessibilité]]</a></div>
+  <p class="tm">[[Microsoft, Azure, Defender, Entra, Intune, Microsoft 365 and Purview are trademarks of the Microsoft group of companies. NetSyon is an independent company.||Microsoft, Azure, Defender, Entra, Intune, Microsoft 365 et Purview sont des marques de commerce du groupe de sociétés Microsoft. NetSyon est une entreprise indépendante.]]</p>
+</div></footer>
+
+<section class="cc" id="cc" aria-label="[[Privacy choices||Choix de confidentialité]]" hidden><div class="wrap"><div><h2>[[Your privacy, your choice||Votre vie privée, votre choix]]</h2>
+  <p>[[We store what the site needs to work. With your permission, we also remember your preferences and load content from outside services. Everything optional is off until you choose.||Nous conservons ce qui est nécessaire au fonctionnement du site. Avec votre permission, nous retenons aussi vos préférences et chargeons du contenu de services externes. Tout ce qui est facultatif reste désactivé jusqu’à votre choix.]] <a href="{{home}}cookies.html">[[Learn more||En savoir plus]]</a></p></div>
+  <div class="cb"><button class="btn" type="button" data-all="1">[[Accept all||Tout accepter]]</button><button class="btn" type="button" data-all="0">[[Refuse all||Tout refuser]]</button><button class="btn alt" type="button" data-consent>[[Choose||Choisir]]</button></div></div></section>
+<dialog id="cs" aria-labelledby="cst"><form method="dialog"><h2 id="cst">[[Privacy settings||Paramètres de confidentialité]]</h2>
+  <div class="opt"><span><b>[[Necessary||Nécessaires]]</b>[[Keeps your privacy choices, and your message or answers during this visit.||Conserve vos choix de confidentialité, ainsi que votre message ou vos réponses pendant cette visite.]]</span><i>[[Always on||Toujours actifs]]</i></div>
+  <label class="opt"><span><b>[[Preferences||Préférences]]</b>[[Remembers your language and light or dark mode for next time.||Retient votre langue et le mode clair ou sombre pour la prochaine fois.]]</span><input type="checkbox" data-c="prefs"></label>
+  <label class="opt"><span><b>[[Outside content||Contenu externe]]</b>[[Lets the Projects page ask GitHub for the latest list. GitHub then receives your IP address.||Permet à la page Projets de demander la liste à jour à GitHub. GitHub reçoit alors votre adresse IP.]]</span><input type="checkbox" data-c="external"></label>
+  {{consent_analytics}}
+  <div class="cb"><button class="btn" value="save">[[Save my choices||Enregistrer mes choix]]</button><button class="btn alt" value="all">[[Accept all||Tout accepter]]</button><button class="btn alt" value="none">[[Refuse all||Tout refuser]]</button></div></form></dialog>
+<dialog id="sd" aria-label="[[Search||Rechercher]]"><form method="dialog"><label for="sq">[[What are you looking for?||Que cherchez-vous?]]</label><div class="sr"><input type="search" id="sq" autocomplete="off"><button class="btn alt" value="x">[[Close||Fermer]]</button></div></form><ul id="so" aria-live="polite"></ul></dialog>
+<script src="{{root}}assets/site.js"></script>
+{{scripts}}
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "org": "NetSyon",
+  "hide": [
+    "site",
+    "web",
+    "ca",
+    "s",
+    "website"
+  ],
+  "details": {
+    "storm": {
+      "title": "M365 Security Portal",
+      "title_fr": "Portail de sécurité M365",
+      "about": "One dashboard for Microsoft 365 security teams: quick links to the admin portals, Microsoft documentation and team contacts.",
+      "about_fr": "Un tableau de bord pour les équipes de sécurité Microsoft 365 : accès rapide aux portails d’administration, à la documentation Microsoft et aux contacts de l’équipe."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+title: [[Free security tools||Outils de sécurité gratuits]]
+description: [[Nine free security tools that run in your browser: passwords, email domains, links, headers, files and more.||Neuf outils de sécurité gratuits qui fonctionnent dans votre navigateur : mots de passe, domaines, liens, en-têtes, fichiers et plus.]]
+nav: resources tools
+scripts: tools.js
+---
+<section class="wrap lt"><h1>[[Free security tools||Outils de sécurité gratuits]]</h1><p>[[Nine tools that run in your browser. No account, nothing to install.||Neuf outils qui fonctionnent dans votre navigateur. Sans compte ni installation.]]</p></section>
+<section class="wrap tz">
+<nav class="tn" aria-label="[[Tools||Outils]]">
+  <h2>[[For everyone||Pour tous]]</h2>
+  <a href="#check">{{icon:shield}}[[Security self-check||Autoévaluation]]</a><a href="#password">{{icon:dice}}[[Password maker||Créer un mot de passe]]</a><a href="#strength">{{icon:lock}}[[Password checker||Vérifier un mot de passe]]</a><a href="#link">{{icon:link}}[[Link inspector||Inspecteur de liens]]</a><a href="#file">{{icon:hash}}[[File fingerprint||Empreinte de fichier]]</a>
+  <h2>[[Email||Courriel]]</h2>
+  <a href="#domain">{{icon:mail}}[[Email domain check||Domaine de courriel]]</a><a href="#headers">{{icon:list}}[[Email header reader||En-têtes de courriel]]</a>
+  <h2>[[For IT teams||Pour les équipes TI]]</h2>
+  <a href="#token">{{icon:key}}[[Token reader (JWT)||Lecteur de jeton (JWT)]]</a><a href="#subnet">{{icon:net}}[[Subnet calculator||Calculateur de sous-réseau]]</a>
+</nav>
+<div id="tools">
+
+<div class="tool" data-tool="check"><h2>[[How exposed are you?||Êtes-vous exposé?]]</h2><p>[[Six quick questions, then your priorities. A first look, not an audit.||Six questions rapides, puis vos priorités. Un premier aperçu, pas un audit.]]</p><div id="qz"></div><div class="out" id="qr" aria-live="polite"></div><div class="row"><a class="btn" id="qb" href="contact.html" hidden>[[Send my priorities to NetSyon||Envoyer mes priorités à NetSyon]]</a></div><p class="priv">[[Your answers stay in your browser until you choose to send them.||Vos réponses restent dans votre navigateur jusqu’à ce que vous choisissiez de les envoyer.]]</p></div>
+
+<div class="tool" data-tool="password"><h2>[[Make a strong password||Créer un mot de passe solide]]</h2><p>[[Use a different one for every account, and keep them in a password manager.||Utilisez-en un différent pour chaque compte et gardez-les dans un gestionnaire de mots de passe.]]</p>
+<div class="seg" role="group"><button data-pm="say">[[Easy to say||Facile à prononcer]]</button><button data-pm="rnd">[[Random characters||Caractères aléatoires]]</button></div>
+<div class="big" id="pw" aria-live="polite"></div><div class="row"><button class="btn" id="pcopy">[[Copy||Copier]]</button><button class="btn alt" id="pnew">[[Make another||En créer un autre]]</button></div>
+<div class="out"><label class="f"><span id="plen"></span><input type="range" id="pl" min="3" max="7" value="4"></label><label class="tick" id="psw"><input type="checkbox" id="ps" checked>[[Include symbols||Inclure des symboles]]</label></div>
+<p class="priv">[[Made on your device. It’s never sent or saved.||Créé sur votre appareil. Il n’est ni envoyé ni enregistré.]]</p></div>
+
+<div class="tool" data-tool="strength"><h2>[[Is this password strong enough?||Ce mot de passe est-il assez solide?]]</h2><p>[[See what weakens it, then check whether it has appeared in a known leak.||Voyez ce qui l’affaiblit, puis vérifiez s’il figure dans une fuite connue.]]</p>
+<label class="f" for="sp">[[Password||Mot de passe]]<input type="password" id="sp" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="tick"><input type="checkbox" id="ss">[[Show it||Afficher]]</label>
+<div class="out" id="sr" aria-live="polite"></div><div class="row"><button class="btn" id="sl" hidden>[[Look for it in known leaks||Chercher dans les fuites connues]]</button></div><div class="out" id="sk" aria-live="polite"></div>
+<p class="priv">[[Your password never leaves this page. The leak check sends only the first 5 characters of its fingerprint to Have I Been Pwned.||Votre mot de passe ne quitte jamais cette page. La recherche de fuites envoie seulement les 5 premiers caractères de son empreinte à Have I Been Pwned.]]</p></div>
+
+<div class="tool" data-tool="link"><h2>[[Where does this link really go?||Où mène vraiment ce lien?]]</h2><p>[[Copy the link without opening it, then paste it here. Outlook Safe Links are unwrapped too.||Copiez le lien sans l’ouvrir, puis collez-le ici. Les liens fiables d’Outlook sont aussi décodés.]]</p>
+<label class="f" for="li">[[Link||Lien]]<textarea id="li" spellcheck="false" autocapitalize="off"></textarea></label><div class="row"><button class="btn alt" id="lx">[[Try an example||Essayer un exemple]]</button></div><div class="out" id="lr" aria-live="polite"></div>
+<p class="priv">[[The link is read here and never opened.||Le lien est analysé ici et n’est jamais ouvert.]]</p></div>
+
+<div class="tool" data-tool="file"><h2>[[Is this file the original?||Ce fichier est-il l’original?]]</h2><p>[[Compare a download with the SHA-256 fingerprint its publisher gives.||Comparez un téléchargement à l’empreinte SHA-256 fournie par son éditeur.]]</p>
+<label class="drop" id="fd"><input type="file" id="fi"><span id="fn"></span></label><div id="fr" aria-live="polite"></div><label class="f" for="fc">[[Fingerprint from the publisher||Empreinte fournie par l’éditeur]]<input type="text" id="fc" autocomplete="off" spellcheck="false"></label><div id="fm" aria-live="polite"></div>
+<p class="priv">[[The file is read on your device and isn’t uploaded.||Le fichier est lu sur votre appareil et n’est pas téléversé.]]</p></div>
+
+<div class="tool" data-tool="domain"><h2>[[Can someone fake your email address?||Peut-on usurper votre adresse courriel?]]</h2><p>[[Checks the public settings that stop others from sending email in your name.||Vérifie les réglages publics qui empêchent d’envoyer des courriels en votre nom.]]</p>
+<form id="df"><label class="f" for="di">[[Domain or email address||Domaine ou adresse courriel]]<input type="text" id="di" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="[[example.com||exemple.com]]"></label><div class="row"><button class="btn">[[Check the domain||Vérifier le domaine]]</button><button class="btn alt" type="button" id="dx">[[See an example||Voir un exemple]]</button></div></form><div class="out" id="dr" aria-live="polite"></div>
+<p class="priv">[[Only the domain name is sent, to Google’s public DNS service.||Seul le nom de domaine est envoyé, au service DNS public de Google.]]</p></div>
+
+<div class="tool" data-tool="headers"><h2>[[Read an email’s hidden headers||Lire les en-têtes cachés d’un courriel]]</h2><p>[[In Outlook, open the message’s properties or “View message source”, then paste the headers here.||Dans Outlook, ouvrez les propriétés du message ou « Afficher la source du message », puis collez les en-têtes ici.]]</p>
+<label class="f" for="hi">[[Headers||En-têtes]]<textarea id="hi" spellcheck="false"></textarea></label><div class="row"><button class="btn alt" id="hx">[[Try an example||Essayer un exemple]]</button></div><div class="out" id="hr" aria-live="polite"></div>
+<p class="priv">[[The headers stay in your browser.||Les en-têtes restent dans votre navigateur.]]</p></div>
+
+<div class="tool" data-tool="token"><h2>[[See what’s inside a token||Voir le contenu d’un jeton]]</h2><p>[[Reads a JWT, such as one from Microsoft Entra. It doesn’t check the signature.||Lit un jeton JWT, par exemple de Microsoft Entra. La signature n’est pas vérifiée.]]</p>
+<label class="f" for="ti">[[Token||Jeton]]<textarea id="ti" spellcheck="false"></textarea></label><div class="row"><button class="btn alt" id="tx">[[Try an example||Essayer un exemple]]</button></div><div class="out" id="tr" aria-live="polite"></div>
+<p class="priv">[[The token stays in your browser. A valid token works like a password, so never share one.||Le jeton reste dans votre navigateur. Un jeton valide équivaut à un mot de passe : ne le partagez jamais.]]</p></div>
+
+<div class="tool" data-tool="subnet"><h2>[[Work out a subnet||Calculer un sous-réseau]]</h2><p>[[IPv4 address and prefix, such as 192.168.10.20/26.||Adresse IPv4 et préfixe, par exemple 192.168.10.20/26.]]</p>
+<label class="f" for="ni">[[Address||Adresse]]<input type="text" id="ni" value="192.168.10.20/26" autocomplete="off" spellcheck="false"></label><div class="out" id="nr" aria-live="polite"></div></div>
+</div></section>
