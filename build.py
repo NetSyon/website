@@ -16,6 +16,8 @@ SITE, OUT = ROOT / "site", ROOT / "_site"
 CI = os.environ.get("CI") == "true"
 TODAY = datetime.date.today()
 CFG = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+# on GitHub, the address where the site really is: github.io first, then the custom domain once it's connected
+CFG["url"] = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or CFG["url"]).rstrip("/")
 SERVICES = json.loads((ROOT / "content/services.json").read_text(encoding="utf-8"))
 ICONS = json.loads((SITE / "icons.json").read_text())
 MONTHS = {
@@ -66,15 +68,18 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
     full = path if lang == "en" else "fr/" + path
     root = "../" * full.count("/")
     home = "../" * path.count("/")
-    if path == "404.html" and CI:  # shown at any missing address, so its links start at the domain
-        root, home = "/", "/" if lang == "en" else "/fr/"
+    if path == "404.html" and CI:  # shown at any missing address, so its links are absolute
+        root = urllib.parse.urlsplit(CFG["url"]).path + "/"
+        home = root if lang == "en" else root + "fr/"
     title, description = pick(title, lang), re.sub(r"\s+", " ", pick(description, lang)).strip()
     full_title = title if title.startswith("NetSyon") else f"{title} | NetSyon"
+    # Messages removes a "NetSyon :" prefix from link previews; an invisible character (U+200C) in the name keeps it from being recognized
+    share_title = pick("[[Net\u200cSyon : Cybersecurity and IT Solutions||Net\u200cSyon : Cybersécurité et solutions TI]]", lang) if path == "index.html" else full_title
     alt_path = other if isinstance(other, str) else path if other else "index.html"
     alt = root + ("fr/" if lang == "en" else "") + alt_path
     url = f"{CFG['url']}/{full}".replace("index.html", "")
-    meta = [f'<meta name="description" content="{esc(description)}">', f'<meta property="og:title" content="{esc(full_title)}">', f'<meta property="og:description" content="{esc(description)}">',
-            '<meta property="og:type" content="website">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{CFG["url"]}/assets/img/share.jpg">', '<meta name="twitter:card" content="summary_large_image">']
+    meta = [f'<meta name="description" content="{esc(description)}">', f'<meta property="og:title" content="{esc(share_title)}">', f'<meta property="og:description" content="{esc(description)}">',
+            '<meta property="og:type" content="website">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{CFG["url"]}/assets/img/link-{lang}.jpg">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta property="og:image:alt" content="NetSyon">', '<meta name="twitter:card" content="summary_large_image">']
     if index:
         meta.append(f'<link rel="canonical" href="{url}">')
         if other:
