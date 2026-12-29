@@ -99,8 +99,8 @@ def business(lang):
     """What search engines should know about the firm."""
     home = CFG["url"] + "/"
     firm = {"@type": "ProfessionalService", "@id": home + "#business", "name": "NetSyon", "legalName": CFG["legal_name"], "url": home, "logo": home + "assets/icon.png", "image": f"{home}assets/img/city-{lang}.jpg",
-            "slogan": pick("[[Secure. Connect. Protect.||Sécuriser. Connecter. Protéger.]]", lang), "telephone": CFG["phone"], "email": CFG["email"], "sameAs": [CFG["linkedin"], CFG["github"]],
-            "areaServed": [{"@type": "AdministrativeArea", "name": pick(CFG["area"], lang)}, {"@type": "AdministrativeArea", "name": pick("[[Quebec||Québec]]", lang)}],
+            "slogan": pick("[[Secure. Connect. Protect.||Sécuriser. Connecter. Protéger.]]", lang), "email": CFG["email"], "sameAs": [CFG["linkedin"], CFG["github"]],
+            "areaServed": [{"@type": "City", "name": pick("[[Montreal||Montréal]]", lang)}, {"@type": "AdministrativeArea", "name": pick("[[Quebec||Québec]]", lang)}, {"@type": "Country", "name": "Canada"}, {"@type": "Place", "name": pick("[[Worldwide||Monde entier]]", lang)}],
             "knowsAbout": ["Cybersecurity", "Microsoft 365", "Microsoft Entra ID", "Microsoft Defender", "Microsoft Purview", "Microsoft Intune", "Microsoft Azure"],
             "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": pick(s["name"], lang), "url": f"{home}{'' if lang == 'en' else 'fr/'}services/{s['id']}.html"}} for s in SERVICES]}
     if CFG["address"]:
@@ -159,7 +159,7 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
         "menu_services": "".join(f'<li><a href="{{{{home}}}}services/{s["id"]}.html">{icon(s["icon"])}<span><b>{s["name"]}</b>{s["short"]}</span></a></li>' for s in SERVICES),
         "foot_services": "".join(f'<li><a href="{{{{home}}}}services/{s["id"]}.html">{s["name"]}</a></li>' for s in SERVICES),
         "analytics": esc(json.dumps(CFG["analytics"])) if CFG["analytics"] else "", "year": str(TODAY.year), "address": f'<li>{esc(CFG["address"])}</li>' if CFG["address"] else "",
-        **{k: pick(CFG[k], lang) for k in ("phone", "whatsapp", "email", "linkedin", "github", "legal_name", "privacy_title", "privacy_email", "careers_email", "law", "area")},
+        **{k: pick(CFG[k], lang) for k in ("whatsapp", "email", "linkedin", "github", "legal_name", "privacy_title", "privacy_email", "careers_email", "law", "area")},
         "privacy_address": f'<br>{esc(CFG["address"])}' if CFG["address"] else "", "legal_updated": nice(datetime.date.fromisoformat(CFG["legal_updated"]), lang),
         "search_path": f"{{{{root}}}}search-{lang}.json", "root": root, "home": home,
     }
