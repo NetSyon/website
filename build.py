@@ -16,8 +16,27 @@ SITE, OUT = ROOT / "site", ROOT / "_site"
 CI = os.environ.get("CI") == "true"
 TODAY = datetime.date.today()
 CFG = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
-# on GitHub, the address where the site really is: github.io first, then the custom domain once it's connected
-CFG["url"] = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or CFG["url"]).rstrip("/")
+
+
+def site_url():
+    """On GitHub, the address where the site really is: github.io first, then the custom domain once it's connected (github.io then redirects to it)."""
+    if os.environ.get("SITE_URL"):
+        return os.environ["SITE_URL"]
+    owner, _, name = os.environ.get("GITHUB_REPOSITORY", "").partition("/")
+    if not name:
+        return CFG["url"]
+    host = f"{owner.lower()}.github.io"
+    address = f"https://{host}/" if name.lower() == host else f"https://{host}/{name}/"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": "netsyon-site"}), timeout=30) as reply:
+            return reply.geturl()
+    except urllib.error.HTTPError as error:
+        return error.geturl() or address
+    except (urllib.error.URLError, TimeoutError):  # for example a new domain whose certificate isn't ready
+        return CFG["url"]
+
+
+CFG["url"] = re.sub(r"^http:", "https:", site_url()).rstrip("/")
 SERVICES = json.loads((ROOT / "content/services.json").read_text(encoding="utf-8"))
 ICONS = json.loads((SITE / "icons.json").read_text())
 MONTHS = {
@@ -63,8 +82,22 @@ def picture(name, cls="", eager=False, sizes="100vw"):
     return f'<span class="an {cls}" data-scene="{name}">{image}<canvas aria-hidden="true"></canvas></span>'
 
 
-def page(path, lang, content, title, description, nav="", scripts=(), other=True, index=True, head="", kind="", words=""):
-    """Wraps content in the layout and writes one language of one page. other: the same page exists in the other language."""
+def business(lang):
+    """What search engines should know about the firm."""
+    home = CFG["url"] + "/"
+    firm = {"@type": "ProfessionalService", "@id": home + "#business", "name": "NetSyon", "legalName": CFG["legal_name"], "url": home, "logo": home + "assets/icon.png", "image": f"{home}assets/img/city-{lang}.jpg",
+            "slogan": pick("[[Secure. Connect. Protect.||Sécuriser. Connecter. Protéger.]]", lang), "telephone": CFG["phone"], "email": CFG["email"], "sameAs": [CFG["linkedin"], CFG["github"]],
+            "areaServed": [{"@type": "AdministrativeArea", "name": pick(CFG["area"], lang)}, {"@type": "AdministrativeArea", "name": pick("[[Quebec||Québec]]", lang)}],
+            "knowsAbout": ["Cybersecurity", "Microsoft 365", "Microsoft Entra ID", "Microsoft Defender", "Microsoft Purview", "Microsoft Intune", "Microsoft Azure"],
+            "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": pick(s["name"], lang), "url": f"{home}{'' if lang == 'en' else 'fr/'}services/{s['id']}.html"}} for s in SERVICES]}
+    if CFG["address"]:
+        firm["address"] = CFG["address"]
+    return [firm, {"@type": "WebSite", "@id": home + "#website", "name": "NetSyon", "url": home, "inLanguage": ["en-CA", "fr-CA"], "publisher": {"@id": home + "#business"}}]
+
+
+def page(path, lang, content, title, description, nav="", scripts=(), other=True, index=True, head="", kind="", words="", seo="", data=()):
+    """Wraps content in the layout and writes one language of one page. other: the same page exists in the other language.
+    seo: a longer title for search engines. data: structured data (schema.org) for this page."""
     full = path if lang == "en" else "fr/" + path
     root = "../" * full.count("/")
     home = "../" * path.count("/")
@@ -72,14 +105,15 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
         root = urllib.parse.urlsplit(CFG["url"]).path + "/"
         home = root if lang == "en" else root + "fr/"
     title, description = pick(title, lang), re.sub(r"\s+", " ", pick(description, lang)).strip()
-    full_title = title if title.startswith("NetSyon") else f"{title} | NetSyon"
-    # Messages removes a "NetSyon :" prefix from link previews; an invisible character (U+200C) in the name keeps it from being recognized
-    share_title = pick("[[Net\u200cSyon : Cybersecurity and IT Solutions||Net\u200cSyon : Cybersécurité et solutions TI]]", lang) if path == "index.html" else full_title
+    full_title = pick(seo, lang) if seo else title
+    full_title = full_title if "NetSyon" in full_title else f"{full_title} | NetSyon"
+    # Messages removes a "NetSyon :" prefix from link previews; the look-alike sign U+2236 is used in place of the colon
+    share_title = pick("[[NetSyon \u2236 Cybersecurity and IT Solutions||NetSyon \u2236 Cybersécurité et solutions TI]]", lang) if path == "index.html" else full_title
     alt_path = other if isinstance(other, str) else path if other else "index.html"
     alt = root + ("fr/" if lang == "en" else "") + alt_path
     url = f"{CFG['url']}/{full}".replace("index.html", "")
     meta = [f'<meta name="description" content="{esc(description)}">', f'<meta property="og:title" content="{esc(share_title)}">', f'<meta property="og:description" content="{esc(description)}">',
-            '<meta property="og:type" content="website">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{CFG["url"]}/assets/img/link-{lang}.jpg">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta property="og:image:alt" content="NetSyon">', '<meta name="twitter:card" content="summary_large_image">']
+            '<meta property="og:type" content="website">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{CFG["url"]}/assets/img/city-{lang}.jpg">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta property="og:image:alt" content="NetSyon">', '<meta name="twitter:card" content="summary_large_image">']
     if index:
         meta.append(f'<link rel="canonical" href="{url}">')
         if other:
@@ -90,6 +124,17 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
         search[lang].append({"t": html.unescape(title), "d": html.unescape(description), "u": path, "k": kind, "w": text})
     else:
         meta.append('<meta name="robots" content="noindex">')
+    data = [*(business(lang) if path == "index.html" else []), *data]
+    if index and path.count("/") == 1:
+        section = {"services": "Services", "guides": "Guides", "projects": pick("[[Projects||Projets]]", lang), "careers": pick("[[Careers||Carrières]]", lang)}[path.split("/")[0]]
+        base = CFG["url"] + ("/" if lang == "en" else "/fr/")
+        data.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": n, "name": html.unescape(a), "item": b} for n, (a, b) in enumerate([("NetSyon", base), (section, base + path.split("/")[0] + ".html"), (title, url)], 1)]})
+    if data:
+        text = json.dumps({"@context": "https://schema.org", "@graph": data}, ensure_ascii=False).replace("<", "\\u003c").replace("{{", "{ {").replace("}}", "} }").replace("[[", "[ [").replace("]]", "] ]")
+        meta.append(f'<script type="application/ld+json">{text}</script>')
+    for name, tag in (("google_verification", "google-site-verification"), ("bing_verification", "msvalidate.01")):
+        if CFG.get(name) and path == "index.html":
+            meta.append(f'<meta name="{tag}" content="{esc(CFG[name])}">')
     out = (SITE / "layout.html").read_text(encoding="utf-8")
     for key in [k for k in nav.split() if k]:
         out = out.replace(f'data-p="{key}"', f'data-p="{key}" aria-current="true"')
@@ -101,7 +146,7 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
         "menu_services": "".join(f'<li><a href="{{{{home}}}}services/{s["id"]}.html">{icon(s["icon"])}<span><b>{s["name"]}</b>{s["short"]}</span></a></li>' for s in SERVICES),
         "foot_services": "".join(f'<li><a href="{{{{home}}}}services/{s["id"]}.html">{s["name"]}</a></li>' for s in SERVICES),
         "analytics": esc(json.dumps(CFG["analytics"])) if CFG["analytics"] else "", "year": str(TODAY.year), "address": f'<li>{esc(CFG["address"])}</li>' if CFG["address"] else "",
-        **{k: pick(CFG[k], lang) for k in ("phone", "whatsapp", "email", "linkedin", "github", "legal_name", "privacy_title", "privacy_email", "careers_email", "law")},
+        **{k: pick(CFG[k], lang) for k in ("phone", "whatsapp", "email", "linkedin", "github", "legal_name", "privacy_title", "privacy_email", "careers_email", "law", "area")},
         "privacy_address": f'<br>{esc(CFG["address"])}' if CFG["address"] else "", "legal_updated": nice(datetime.date.fromisoformat(CFG["legal_updated"]), lang),
         "search_path": f"{{{{root}}}}search-{lang}.json", "root": root, "home": home,
     }
@@ -203,7 +248,8 @@ def guides():
             page(f"guides/{g['slug']}.html", lang,
                  f'<article class="art"><p class="crumb"><a href="{{{{home}}}}guides.html">[[All guides||Tous les guides]]</a></p><h1>{esc(g["title"])}</h1><p class="m">{esc(", ".join(x for x in note if x))}</p>\n{g["body"]}\n'
                  f'<aside class="help"><b>[[Would you like a hand with this?||Besoin d’un coup de main?]]</b><a class="btn" href="{{{{home}}}}contact.html">[[Contact us||Nous joindre]]</a></aside></article>',
-                 esc(g["title"]), g["summary"], "resources guides", other=len(pair) == 2, kind="Guide", words=g["body"])
+                 esc(g["title"]), g["summary"], "resources guides", other=len(pair) == 2, kind="Guide", words=g["body"],
+                 data=[{"@type": "Article", "headline": g["title"], "description": g["summary"], "inLanguage": lang, "datePublished": g["day"].isoformat(), "author": {"@type": "Organization", "name": "NetSyon"}, "publisher": {"@type": "Organization", "name": "NetSyon"}}] if g.get("day") else [])
     return lists
 
 
@@ -357,7 +403,8 @@ def service_pages():
         for key, value in parts.items():
             content = content.replace("{{s:" + key + "}}", value)
         for lang in ("en", "fr"):
-            page(f"services/{s['id']}.html", lang, content, s["name"], s["lead"], "services", kind="Service", words=pick(s["about"] + " ".join(a + " " + b for a, b in s["items"]) + " ".join(s["tech"]), lang))
+            page(f"services/{s['id']}.html", lang, content, s["name"], s["search_description"], "services", kind="Service", seo=s["search_title"],
+                 data=[{"@type": "Service", "name": html.unescape(pick(s["name"], lang)), "description": html.unescape(pick(s["search_description"], lang)), "areaServed": pick(CFG["area"], lang), "provider": {"@type": "ProfessionalService", "@id": CFG["url"] + "/#business", "name": "NetSyon", "url": CFG["url"] + "/"}}], words=pick(s["about"] + " ".join(a + " " + b for a, b in s["items"]) + " ".join(s["tech"]), lang))
 
 
 # ---------------------------------------------------------------- everything
@@ -385,7 +432,7 @@ def main():
             body = body.replace("{{jobs}}", "".join(jobs[lang]) or no_jobs)
             body = re.sub(r"\{\{guides:(\w+)\}\}", lambda m: "".join(lists[lang] if m[1] == "all" else lists[lang][:int(m[1])]), body)
             body = re.sub(r"\{\{picture:([\w-]+)(!?)\}\}", lambda m: picture(m[1], eager=bool(m[2])), body)
-            page(source.name, lang, body, meta["title"], meta["description"], meta.get("nav", ""), meta.get("scripts", "").split(), index=meta.get("index") != "no", head=meta.get("head", ""),
+            page(source.name, lang, body, meta["title"], meta["description"], meta.get("nav", ""), meta.get("scripts", "").split(), index=meta.get("index") != "no", head=meta.get("head", ""), seo=meta.get("search_title", ""),
                  kind="Page", words=pick(re.sub(r"(?s)<script.*?</script>|\{\{.*?\}\}", " ", content), lang))
     for lang in ("en", "fr"):
         for item in search[lang]:
