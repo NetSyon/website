@@ -108,7 +108,7 @@ def page(path, lang, content, title, description, nav="", scripts=(), other=True
     full_title = pick(seo, lang) if seo else title
     full_title = full_title if "NetSyon" in full_title else f"{full_title} | NetSyon"
     # Messages removes a "NetSyon :" prefix from link previews; the look-alike sign U+2236 is used in place of the colon
-    share_title = pick("[[NetSyon \u2236 Cybersecurity and IT Solutions||NetSyon \u2236 Cybersécurité et solutions TI]]", lang) if path == "index.html" else full_title
+    share_title = pick("[[NetSyon \u2236 CyberSecurity and IT Solutions||NetSyon \u2236 Cybersécurité et solutions TI]]", lang) if path == "index.html" else full_title
     alt_path = other if isinstance(other, str) else path if other else "index.html"
     alt = root + ("fr/" if lang == "en" else "") + alt_path
     url = f"{CFG['url']}/{full}".replace("index.html", "")
