@@ -105,8 +105,8 @@ const SCENES = {"towers":{"net":[[0.3187,0.0409],[0.4229,0.032],[0.33,0.2583],[0
       const a = Math.PI * (1 + u); g.lineWidth = 3.4 * k; g.lineCap = 'round'; g.strokeStyle = `rgba(235,247,255,${.95 * e})`; g.beginPath(); g.ellipse(x, c[1], rx, ry, 0, a, a + .3); g.stroke();
     }
   }
-  const S = all('.an[data-scene]').filter(b => SCENES[b.dataset.scene]).map(b => new Scene(b));
+  const S = all('.an[data-scene]:not(.dr)').filter(b => SCENES[b.dataset.scene]).map(b => new Scene(b));
   function tick(n) { if (n - last > 31) { if (run && !document.hidden) { t += Math.min(n - last, 100) / 1000; for (const s of S) if (s.on && !s.box.matches('.exi .an:not(.on)')) s.draw() } last = n } requestAnimationFrame(tick) }
-  const mark = () => all('.pause').forEach(b => { b.setAttribute('aria-label', run ? L('Pause the animations', 'Mettre les animations en pause') : L('Play the animations', 'Lancer les animations')); b.querySelector('path').setAttribute('d', run ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5l11 7-11 7z') });
+  const mark = () => { document.documentElement.classList.toggle('held', !run); all('.pause').forEach(b => { b.setAttribute('aria-label', run ? L('Pause the animations', 'Mettre les animations en pause') : L('Play the animations', 'Lancer les animations')); b.querySelector('path').setAttribute('d', run ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5l11 7-11 7z') }) };
   all('.pause').forEach(b => b.onclick = () => { run = !run; mark() }); mark(); requestAnimationFrame(tick);
 }

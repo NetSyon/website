@@ -8,7 +8,7 @@
   content/careers/        job openings in Markdown (en/ and fr/)
   projects.json           settings for the Projects page
 """
-import datetime, html, json, os, pathlib, re, shutil, subprocess, urllib.error, urllib.parse, urllib.request
+import datetime, html, itertools, json, os, pathlib, re, shutil, subprocess, urllib.error, urllib.parse, urllib.request
 from markdown_it import MarkdownIt
 
 ROOT = pathlib.Path(__file__).parent
@@ -74,7 +74,20 @@ def icon(name):
     return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICONS[name]}"/></svg>'
 
 
+DRAWN = {"towers": "enterprise", "shop": "business", "home": "home"}
+COPIES = itertools.count(1)
+
+
+def drawing(name, fit="slice"):
+    """One of the animated drawings in site/drawings. Its colour gradients get their own ids, so a page can hold several."""
+    n = next(COPIES)
+    text = (SITE / "drawings" / f"{name}.svg").read_text(encoding="utf-8").replace("xMidYMid slice", f"xMidYMid {fit}")
+    return re.sub(r'(id="|url\(#)((?:dome|bg)-\w)', rf"\g<1>\g<2>{n}", text)
+
+
 def picture(name, cls="", eager=False, sizes="100vw"):
+    if name in DRAWN:
+        return f'<span class="an dr {cls}" data-scene="{name}">{drawing(DRAWN[name], "meet")}</span>'
     small, large = f"{{{{root}}}}assets/img/{name}-900.webp", f"{{{{root}}}}assets/img/{name}.webp"
     w, h = json.loads((SITE / "assets/img/sizes.json").read_text())[name]
     image = (f'<img src="{large}" srcset="{small} 900w, {large} {w}w" sizes="{sizes}" width="{w}" height="{h}" alt="" '
@@ -431,6 +444,7 @@ def main():
                 body = body.replace("{{" + key + "}}", value)
             body = body.replace("{{jobs}}", "".join(jobs[lang]) or no_jobs)
             body = re.sub(r"\{\{guides:(\w+)\}\}", lambda m: "".join(lists[lang] if m[1] == "all" else lists[lang][:int(m[1])]), body)
+            body = re.sub(r"\{\{drawing:(\w+)\}\}", lambda m: drawing(m[1]), body)
             body = re.sub(r"\{\{picture:([\w-]+)(!?)\}\}", lambda m: picture(m[1], eager=bool(m[2])), body)
             page(source.name, lang, body, meta["title"], meta["description"], meta.get("nav", ""), meta.get("scripts", "").split(), index=meta.get("index") != "no", head=meta.get("head", ""), seo=meta.get("search_title", ""),
                  kind="Page", words=pick(re.sub(r"(?s)<script.*?</script>|\{\{.*?\}\}", " ", content), lang))
